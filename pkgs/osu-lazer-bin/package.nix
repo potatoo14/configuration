@@ -6,11 +6,11 @@
   nativeWayland ? true,
 }: let
   pname = "osu-lazer-bin";
-  version = "2026.624.0";
+  version = "2026.1005.0";
 
   src = fetchurl {
     url = "https://github.com/ppy/osu/releases/download/${version}-lazer/osu.AppImage";
-    hash = "sha256-EKmCq656djPGK5I1JqSDcTKtpbQZbO8WGWcPv+PT0q4=";
+    hash = "sha256-KEEI5lNzqDOb7spA4sFLFSjBd71s4eshQHY5+OUI2i4=";
   };
 
   meta = {

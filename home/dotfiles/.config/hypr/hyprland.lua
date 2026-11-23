@@ -2,7 +2,7 @@
 -- and the lua std is too minimal, would be nice to use luarocks
 
 -- ==========================================
--- UTILITY
+-- utility
 -- ==========================================
 
 local SCRIPTS = os.getenv("HOME") .. "/.config/hypr/bin"
@@ -31,42 +31,9 @@ function customExec(programs)
     hl.exec_cmd("uwsm app -- " .. program)
   end
 end
-function reload()
-  hl.exec_cmd("pkill waybar")
-  customExec({ "waybar" })
-  hl.exec_cmd("hyprctl reload") -- cursed
-end
-function setEnv(vars)
-  for key, val in pairs(vars) do
-    hl.env(key, val)
-  end
-end
-function animate(animations)
-  for leaf, val in pairs(animations) do
-    -- If val is a table, extract [1] and [2]. Otherwise, val is just the speed.
-    local speed = type(val) == "table" and val[1] or val
-    local style = type(val) == "table" and val[2] or nil
-
-    hl.animation({
-      leaf = leaf,
-      enabled = true,
-      speed = speed,
-      bezier = "sharp",
-      style = style
-    })
-  end
-end
-function tear(keys)
-  for _, key in ipairs(keys) do
-    hl.window_rule({
-      match = { class = key },
-      immediate = true
-    })
-  end
-end
 
 -- ==========================================
--- AUTOSTART
+-- autostart
 -- ==========================================
 
 hl.on("hyprland.start", function ()
@@ -86,20 +53,18 @@ hl.on("hyprland.start", function ()
 end)
 
 -- ==========================================
--- ENVIRONMENT VARIABLES
+-- environment variables
 -- ==========================================
 
-setEnv({
-  XDG_CURRENT_DESKTOP = "Hyprland",
-  QT_QPA_PLATFORMTHEME = "qt5ct",
-  DXVK_CONFIG_FILE = "/home/user/.config/dxvk.conf",
-  BROWSER = "firefox",
-  GDK_BACKEND = "wayland,x11,*",
-  QT_QPA_PLATFORM = "wayland;xcb"
-})
+hl.env("XDG_CURRENT_DESKTOP", "Hyprland")
+hl.env("QT_QPA_PLATFORMTHEME", "qt5ct")
+hl.env("DXVK_CONFIG_FILE", "/home/user/.config/dxvk.conf")
+hl.env("BROWSER", "firefox")
+hl.env("GDK_BACKEND", "wayland,x11,*")
+hl.env("QT_QPA_PLATFORM", "wayland;xcb")
 
 -- ==========================================
--- CORE CONFIGURATION
+-- core configuration
 -- ==========================================
 
 hl.config({
@@ -147,7 +112,7 @@ hl.config({
 })
 
 -- ==========================================
--- DEVICE CONFIG
+-- device config
 -- ==========================================
 
 -- my mouse died
@@ -157,10 +122,25 @@ hl.device({
 })
 
 -- ==========================================
--- ANIMATIONS
+-- animations
 -- ==========================================
 
 hl.curve("sharp", { type = "bezier", points = { { 0, 0.9 }, { 0, 1.0 } } })
+function animate(animations)
+  for leaf, val in pairs(animations) do
+    -- If val is a table, extract [1] and [2]. Otherwise, val is just the speed.
+    local speed = type(val) == "table" and val[1] or val
+    local style = type(val) == "table" and val[2] or nil
+
+    hl.animation({
+      leaf = leaf,
+      enabled = true,
+      speed = speed,
+      bezier = "sharp",
+      style = style
+    })
+  end
+end
 animate({
   windows = 4,
   windowsOut = 5,
@@ -172,7 +152,7 @@ animate({
 })
 
 -- ==========================================
--- WINDOW RULES
+-- window rules
 -- ==========================================
 
 hl.window_rule({
@@ -188,10 +168,18 @@ hl.window_rule({
   center = true
 })
 
+function tear(keys)
+  for _, key in ipairs(keys) do
+    hl.window_rule({
+      match = { class = key },
+      immediate = true
+    })
+  end
+end
 tear({ "osu!", "ADanceOfFireAndIce" })
 
 -- ==========================================
--- KEYBINDS
+-- keybinds
 -- ==========================================
 
 batchBind(
@@ -233,16 +221,15 @@ batchBind("SUPER + CONTROL", hl.dsp.window.resize, {
 })
 
 -- ==========================================
--- WORKSPACES
+-- workspaces
 -- ==========================================
 
--- setup the Grid
 for i = 1, 6 do
   hl.workspace_rule({ workspace = tostring(i), persistent = true })
 end
 
 function move_grid(direction, move_window)
-  ---@diagnostic disable-next-line: need-check-nil
+  ---@diagnostic disable: need-check-nil
   local current_ws = hl.get_active_workspace().id
   local target_ws
   local anim_dir = ""
@@ -264,6 +251,7 @@ function move_grid(direction, move_window)
   else
     return -- we hit an edge, do nothing
   end
+  ---@diagnostic enable: need-check-nil
 
   hl.animation({
     leaf = "workspaces",
@@ -290,18 +278,12 @@ batchBind("SUPER + SHIFT", function (val)
   end
 end, windowtable
 )
-hl.bind("SUPER + mouse_up", function ()
-  move_grid("right")
-end)
-hl.bind("SUPER + mouse_down", function ()
-  move_grid("left")
-end)
 
 hl.bind("SUPER + mouse:272", hl.dsp.window.drag(), { mouse = true })
 hl.bind("SUPER + mouse:273", hl.dsp.window.resize(), { mouse = true })
 
 -- ==========================================
--- MULTIMEDIA & FUNCTION KEYS
+-- multimedia & function keys
 -- ==========================================
 
 function mplayer(a)
@@ -321,7 +303,7 @@ multiBind({ "XF86MonBrightnessUp", "MOD3 + r" }, bri("+"))
 multiBind({ "XF86MonBrightnessDown", "MOD3 + e" }, bri("-"))
 
 -- ==========================================
--- SYSTEM, SHADERS & UTILITIES
+-- system, shaders & utilities
 -- ==========================================
 
 -- looks cursed, but bash is just this convinient
@@ -350,13 +332,21 @@ hl.bind("MOD3 + q", shader("-"))
 
 hl.bind("MOD3 + SUPER + q", hl.dsp.exec_cmd("hyprpicker -a"))
 
-hl.bind("SUPER + ALT + s", reload)
-hl.bind("SUPER + ALT + a", hl.dsp.exec_cmd("pkill waybar"))
+function reload()
+  hl.exec_cmd("pkill waybar")
+  customExec({ "waybar" })
+  hl.exec_cmd("hyprctl reload") -- cursed
+end
+hl.bind("CTRL + SHIFT + SUPER + s", reload)
+hl.bind("CTRL + SHIFT + SUPER + a", hl.dsp.exec_cmd("pkill waybar"))
 
 -- why it's not repeating?
 local scroll_sens = 2
-hl.bind("MOD3 + s", hl.dsp.exec_cmd("ydotool mousemove -w -- 0 -" .. scroll_sens), { repeating = true })
-hl.bind("MOD3 + d", hl.dsp.exec_cmd("ydotool mousemove -w -- 0 " .. scroll_sens), { repeating = true })
+function mplayer(a)
+  return hl.dsp.exec_cmd("ydotool mousemove -w -- 0 " .. a)
+end
+hl.bind("SUPER + ALT + a", mplayer(-scroll_sens), { repeating = true })
+hl.bind("SUPER + ALT + s", mplayer(scroll_sens), { repeating = true })
 
 -- check tearing in the actual game
 hl.bind("SUPER + ALT + tab", hl.dsp.exec_cmd("hyprctl monitors > ~/monitors.txt"))

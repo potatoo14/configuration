@@ -3,18 +3,10 @@
   extraArgs,
   ...
 }: {
+  # the xanmod kernel sets the cpu governor to performance by default
+  # which makes a lot of sense in a desktop
+  # why even bother with gamemode in the first place?
   programs = {
-    # using gamemode instead of manually setting cpu governor
-    gamemode = {
-      enable = true;
-      enableRenice = true;
-      settings = {
-        general = {
-          softrealtime = "on";
-          renice = 5;
-        };
-      };
-    };
     steam = {
       enable = true;
       extraCompatPackages =
@@ -26,11 +18,12 @@
           MANGOHUD = true;
           PROTON_USE_XALIA = false; # i don't use controllers and dwproton's xalia has a high cpu usage bug
         };
-        # specifically to fix tf2 input handing bug
+        # (SDL2) specifically to fix tf2 input handing bug
         # wierd interaction with mastercomfig null-cancelling movment
         extraLibraries = p:
           with p; [
             SDL2
+            libvdpau # for remote play together
           ];
       };
     };
@@ -39,10 +32,10 @@
     (final: prev: {
       dw-proton-bin = prev.proton-ge-bin.overrideAttrs (oldAttrs: rec {
         pname = "dw-proton-bin";
-        version = "dwproton-11.0-13";
+        version = "dwproton-11.0-17";
         src = prev.fetchzip {
           url = "https://dawn.wine/dawn-winery/dwproton/releases/download/${version}/${version}-x86_64.tar.xz";
-          hash = "sha256-2x4xotJ2aJYbg+G2TDPqyU7uuoc/hZQon9CA6SFGin0=";
+          hash = "sha256-58pd22pNMz+lyp7xYn/nxE6Kere4gh3OiHUwuGsoXfk=";
         };
         preFixup = "";
       });

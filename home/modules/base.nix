@@ -148,7 +148,4 @@ in {
     };
   };
 
-  # TODO: figure out this later
-  # gamemoded is now a user unit
-  # systemd.user.services.gamemoded = ;
 }
