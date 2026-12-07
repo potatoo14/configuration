@@ -71,6 +71,7 @@
     swaynotificationcenter
     mesa-demos # i like to have glxinfo
     scrcpy # actual good way to use my phone mic for voice calls
+    pulseaudio # for pactl
     # pandoc # markdown to odt converter
 
     discord

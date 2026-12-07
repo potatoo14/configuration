@@ -52,6 +52,7 @@
   ];
   environment.systemPackages = with pkgs; [
     mangohud
+    gamescope
     # (prismlauncher.override {jdks = [jdk21];})
     # innoextract # can extract gog installers without windows or wine
   ];

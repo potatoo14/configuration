@@ -1,7 +1,7 @@
 # run bashrc first to setup the environment
 [[ -f ~/.bashrc ]] && . ~/.bashrc
 
-# use uwsm startup instead
+# deadlockrun
 if uwsm check may-start; then
-    exec uwsm start start-hyprland
+  exec uwsm start start-hyprland
 fi

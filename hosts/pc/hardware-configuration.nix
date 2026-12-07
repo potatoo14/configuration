@@ -57,13 +57,6 @@
     package = config.boot.kernelPackages.nvidiaPackages.legacy_580;
   };
 
-  # boot.initrd.availableKernelModules = [ "xhci_pci" "usbhid" ];
-  # boot.initrd.kernelModules = [ ];
-  # boot.kernelModules = [ "kvm-intel" ];
-  # boot.extraModulePackages = [ ];
-  # boot.kernelParams = ["intel_iommu=on"];
-  # boot.kernelParams = ["nvidia.NVreg_PreserveVideoMemoryAllocations=1"]; # make suspend work
-
   # don't know if i use compression or not
   # it can be faster than without if io bandwith is low enough
   fileSystems."/" = {

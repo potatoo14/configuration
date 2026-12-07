@@ -7,9 +7,8 @@ hyprexec() {
 }
 
 setwall() {
+	kill $(pgrep swaybg)
 	hyprexec "swaybg -m fill -i \"$1\""
-	# shellcheck disable=SC2016
-	hyprexec 'sleep 3; kill $(pgrep swaybg | head -n -1)'
 	echo "$1" > "$wallpath"
 }
 

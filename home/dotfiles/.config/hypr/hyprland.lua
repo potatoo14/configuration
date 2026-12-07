@@ -26,7 +26,7 @@ function batchBind(mod, dispatcher, table)
     hl.bind(mod .. "+" .. key, dispatcher(val))
   end
 end
-function customExec(programs)
+function launch(programs)
   for _, program in ipairs(programs) do
     hl.exec_cmd("uwsm app -- " .. program)
   end
@@ -38,7 +38,7 @@ end
 
 hl.on("hyprland.start", function ()
   hl.exec_cmd("dbus-update-activation-environment --systemd WAYLAND_DISPLAY XDG_RUNTIME_DIR")
-  customExec({
+  launch({
     "swaync",
     "vicinae server",
     "waybar",
@@ -294,9 +294,9 @@ multiBind({ "XF86AudioPrev", "MOD3 + 2" }, mplayer("previous"))
 multiBind({ "XF86AudioNext", "MOD3 + 3" }, mplayer("next"))
 
 local vol = mkScriptRunner("volume.sh")
-multiBind({ "XF86AudioRaiseVolume", "MOD3 + x" }, vol("+"))
-multiBind({ "XF86AudioLowerVolume", "MOD3 + z" }, vol("-"))
-multiBind({ "XF86AudioMute", "MOD3 + c" }, hl.dsp.exec_cmd("wpctl set-mute @DEFAULT_AUDIO_SINK@ toggle"))
+multiBind({ "XF86AudioRaiseVolume", "MOD3 + s" }, vol("+"))
+multiBind({ "XF86AudioLowerVolume", "MOD3 + a" }, vol("-"))
+multiBind({ "XF86AudioMute", "MOD3 + d" }, hl.dsp.exec_cmd("wpctl set-mute @DEFAULT_AUDIO_SINK@ toggle"))
 
 local bri = mkScriptRunner("brightness.sh")
 multiBind({ "XF86MonBrightnessUp", "MOD3 + r" }, bri("+"))
@@ -320,7 +320,7 @@ if [ "$(fcitx5-remote -n)" = "keyboard-us-intl" ]; then
 fi
 ]]
 -- hl.bind("MOD3 + q", hl.dsp.exec_cmd(toggle_ja))
-hl.bind("MOD3 + a", hl.dsp.exec_cmd(toggle_intl))
+hl.bind("MOD3 + z", hl.dsp.exec_cmd(toggle_intl))
 
 local scrs = mkScriptRunner("screenshot.sh")
 hl.bind("SHIFT + print", scrs("select_mode"))
@@ -334,7 +334,7 @@ hl.bind("MOD3 + SUPER + q", hl.dsp.exec_cmd("hyprpicker -a"))
 
 function reload()
   hl.exec_cmd("pkill waybar")
-  customExec({ "waybar" })
+  launch({ "waybar" })
   hl.exec_cmd("hyprctl reload") -- cursed
 end
 hl.bind("CTRL + SHIFT + SUPER + s", reload)
